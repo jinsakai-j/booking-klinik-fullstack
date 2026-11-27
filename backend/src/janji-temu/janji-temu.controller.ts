@@ -1,9 +1,20 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseGuards,
+} from '@nestjs/common';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { JanjiTemuService } from './janji-temu.service.js';
 import { CreateJanjiTemuDto } from './dto/create-janji-temu.dto.js';
 import { UpdateJanjiTemuDto } from './dto/update-janji-temu.dto.js';
 
 @Controller('janji-temu')
+@UseGuards(JwtAuthGuard)
 export class JanjiTemuController {
   constructor(private readonly janjiTemuService: JanjiTemuService) {}
 
