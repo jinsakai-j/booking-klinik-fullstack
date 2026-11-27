@@ -238,6 +238,83 @@ section {
   background-color: #e6eae7;
 }
 
+.sesi-pengguna {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background-color: #ffffff;
+  border: 1px solid #d9e3da;
+  border-radius: 8px;
+  padding: 10px 16px;
+  margin-top: 12px;
+  font-size: 14px;
+  color: #45524a;
+}
+
+.tombol-keluar {
+  background-color: #f2f4f3;
+  border: 1px solid #d9e3da;
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-size: 13px;
+  color: #45524a;
+  cursor: pointer;
+}
+
+.tombol-keluar:hover {
+  background-color: #e6eae7;
+}
+
+.halaman-auth {
+  max-width: 420px;
+  margin: 48px auto;
+  background-color: #ffffff;
+  border: 1px solid #d9e3da;
+  border-radius: 8px;
+  padding: 28px;
+}
+
+.halaman-auth h1 {
+  margin: 0 0 6px;
+  font-size: 24px;
+  color: #2f7c47;
+}
+
+.halaman-auth > p {
+  margin: 0 0 20px;
+  font-size: 14px;
+  color: #5b6b60;
+}
+
+.form-auth .tombol-tambah {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.tombol-ganti-mode {
+  display: block;
+  margin: 16px auto 0;
+  background: none;
+  border: none;
+  color: #2f7c47;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.tombol-ganti-mode:hover {
+  text-decoration: underline;
+}
+
+.pesan-auth {
+  background-color: #fff4e5;
+  border: 1px solid #f0d5af;
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 13px;
+  color: #8a5a1a;
+}
+
 @media (max-width: 640px) {
   .header h1 {
     font-size: 22px;

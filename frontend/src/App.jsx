@@ -4,16 +4,19 @@ import RingkasanJanji from './components/RingkasanJanji'
 import FormJanjiTemu from './components/FormJanjiTemu'
 import DaftarJanji from './components/DaftarJanji'
 import TipsKesehatan from './components/TipsKesehatan'
+import HalamanAuth from './components/HalamanAuth'
 import {
   ambilSemuaJanjiTemu,
   tambahJanjiTemu,
   ubahJanjiTemu,
   hapusJanjiTemu,
 } from './services/janjiTemu'
+import { ambilUser, keluar } from './services/auth'
 import { daftarDokter } from './data/dokter'
 import './App.css'
 
 function App() {
+  const [user, setUser] = useState(() => ambilUser())
   const [daftarJanji, setDaftarJanji] = useState([])
   const [loading, setLoading] = useState(true)
   const [errorMuat, setErrorMuat] = useState('')
@@ -28,6 +31,12 @@ function App() {
       const data = await ambilSemuaJanjiTemu()
       setDaftarJanji(data)
     } catch (err) {
+      if (err.status === 401) {
+        keluar()
+        setUser(null)
+        return
+      }
+
       setErrorMuat(err.message || 'Gagal mengambil data janji temu')
     } finally {
       setLoading(false)
@@ -35,8 +44,16 @@ function App() {
   }
 
   useEffect(() => {
-    ambilJanji()
-  }, [])
+    if (user) {
+      ambilJanji()
+    }
+  }, [user])
+
+  function handleKeluar() {
+    keluar()
+    setUser(null)
+    setDaftarJanji([])
+  }
 
   async function tambahJanji(janjiBaru) {
     try {
@@ -97,12 +114,24 @@ function App() {
     }
   }
 
+  if (!user) {
+    return <HalamanAuth onMasuk={setUser} />
+  }
+
   return (
     <div className="app">
       <Header
         judul="Booking Klinik Sejahtera"
         subjudul="Buat dan pantau janji temu pasien"
       />
+
+      <div className="sesi-pengguna">
+        <span>Masuk sebagai {user.email}</span>
+        <button type="button" className="tombol-keluar" onClick={handleKeluar}>
+          Keluar
+        </button>
+      </div>
+
       <RingkasanJanji daftar={daftarJanji} />
 
       {pesanForm && (

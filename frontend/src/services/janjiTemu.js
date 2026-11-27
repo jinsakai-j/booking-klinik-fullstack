@@ -1,4 +1,15 @@
+import { ambilToken } from './auth'
+
 const BASE_URL = 'http://localhost:3000/janji-temu'
+
+function headerRequest() {
+  const token = ambilToken()
+
+  return {
+    'Content-Type': 'application/json',
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  }
+}
 
 async function bacaRespons(response) {
   const data = await response.json()
@@ -8,21 +19,25 @@ async function bacaRespons(response) {
       ? data.message.join(', ')
       : data.message
 
-    throw new Error(pesan || 'Terjadi kesalahan saat menghubungi server')
+    const error = new Error(
+      pesan || 'Terjadi kesalahan saat menghubungi server',
+    )
+    error.status = response.status
+    throw error
   }
 
   return data
 }
 
 export async function ambilSemuaJanjiTemu() {
-  const response = await fetch(BASE_URL)
+  const response = await fetch(BASE_URL, { headers: headerRequest() })
   return bacaRespons(response)
 }
 
 export async function tambahJanjiTemu(janjiBaru) {
   const response = await fetch(BASE_URL, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: headerRequest(),
     body: JSON.stringify(janjiBaru),
   })
 
@@ -32,7 +47,7 @@ export async function tambahJanjiTemu(janjiBaru) {
 export async function ubahJanjiTemu(id, perubahan) {
   const response = await fetch(`${BASE_URL}/${id}`, {
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
+    headers: headerRequest(),
     body: JSON.stringify(perubahan),
   })
 
@@ -42,6 +57,7 @@ export async function ubahJanjiTemu(id, perubahan) {
 export async function hapusJanjiTemu(id) {
   const response = await fetch(`${BASE_URL}/${id}`, {
     method: 'DELETE',
+    headers: headerRequest(),
   })
 
   return bacaRespons(response)
