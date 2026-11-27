@@ -247,4 +247,78 @@ lagi dengan GET — datanya masih ada.
 
 ![Tampilan mobile](docs/screenshots/tugas10/17-tampilan-mobile.png)
 
+## Tugas 11 - JWT Auth + Keamanan Dasar
+
+Auth ditambahkan di `backend/src/auth/`. Registrasi menyimpan password sebagai
+hash bcrypt (`bcrypt.hash(password, 10)`), login memverifikasi dengan
+`bcrypt.compare()` lalu menerbitkan JWT memakai `JWT_SECRET` dan berlaku 1 jam.
+Token dikirim lewat header `Authorization: Bearer <accessToken>`.
+
+`JwtAuthGuard` dipasang di `janji-temu.controller.ts`, jadi semua endpoint janji
+temu butuh token — tanpa token atau token salah/kedaluwarsa dapat `401`.
+Frontend menyimpan token di `localStorage`, otomatis menyisipkan header Bearer
+di `services/janjiTemu.js`, dan logout otomatis kalau dapat `401`.
+
+Keamanan dasar: `app.use(helmet())` di `main.ts` menambahkan header
+Content-Security-Policy, X-Frame-Options, X-Content-Type-Options, dan lain-lain.
+`ThrottlerModule` + `@Throttle` membatasi login jadi 5 permintaan per menit,
+permintaan ke-6 dapat `429 Too Many Requests`. CORS dibatasi ke
+`http://localhost:5173`.
+
+Mitigasi singkat: SQL Injection dicegah karena semua query lewat Prisma
+(parameterized, nggak ada concat SQL manual) dan DTO memakai
+`forbidNonWhitelisted`; XSS dicegah oleh escaping React dan header CSP helmet;
+CSRF dicegah karena token dikirim lewat header (bukan cookie) dan CORS dibatasi
+ke origin frontend.
+
+### Endpoint auth
+
+| Method | Endpoint         | Keterangan                                      |
+| ------ | ---------------- | ----------------------------------------------- |
+| POST   | `/auth/register` | Daftar akun, password di-hash bcrypt             |
+| POST   | `/auth/login`    | Login, mengembalikan `accessToken` (JWT, 1 jam)  |
+
+File request REST Client-nya ada di `backend/auth.http`. Untuk menjalankan,
+tambahkan `JWT_SECRET` di `backend/.env` (contoh ada di `.env.example`).
+
+### Dokumen tugas
+
+[Download PDF laporan Tugas 11](docs/Tugas11-JWT-Auth-Keamanan-Dasar.pdf)
+
+### Halaman login frontend
+
+![Halaman login](docs/screenshots/tugas11/01-halaman-login.png)
+
+### Login API mengembalikan accessToken
+
+![Login accessToken](docs/screenshots/tugas11/01-login-access-token.png)
+
+### Password tersimpan sebagai hash bcrypt
+
+![Hash bcrypt](docs/screenshots/tugas11/05-password-terhash-di-database.png)
+
+### Endpoint privat tanpa token (401)
+
+![401 tanpa token](docs/screenshots/tugas11/02-401-tanpa-token.png)
+
+### Endpoint privat dengan Bearer token (200)
+
+![200 bearer token](docs/screenshots/tugas11/03-200-dengan-bearer-token.png)
+
+### Frontend mengirim header Authorization: Bearer
+
+![Header bearer](docs/screenshots/tugas11/07-header-authorization-bearer.png)
+
+### Tampilan frontend setelah login
+
+![Setelah login](docs/screenshots/tugas11/03-tampilan-setelah-login.png)
+
+### Rate limit login (429)
+
+![Rate limit 429](docs/screenshots/tugas11/04-rate-limit-429.png)
+
+### Header keamanan dari helmet
+
+![Header helmet](docs/screenshots/tugas11/06-header-keamanan-helmet.png)
+
 Rajaa Azharul Hanafi - 103022400116

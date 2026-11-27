@@ -1,0 +1,38 @@
+@host = http://localhost:3000
+@contentType = application/json
+
+### Daftar akun baru
+POST {{host}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "email": "dimas@klinik.test",
+  "nama": "Dimas Prakoso",
+  "password": "rahasia123"
+}
+
+### Login dan dapatkan accessToken
+# @name login
+POST {{host}}/auth/login
+Content-Type: {{contentType}}
+
+{
+  "email": "rani@klinik.test",
+  "password": "rahasia123"
+}
+
+### Endpoint privat tanpa token (401)
+GET {{host}}/janji-temu
+
+### Endpoint privat dengan Bearer token (200)
+GET {{host}}/janji-temu
+Authorization: Bearer {{login.response.body.accessToken}}
+
+### Coba login berulang untuk bukti rate limit (429)
+POST {{host}}/auth/login
+Content-Type: {{contentType}}
+
+{
+  "email": "rani@klinik.test",
+  "password": "salah"
+}
