@@ -19,3 +19,13 @@ model JanjiTemu {
 
   @@map("janji_temu")
 }
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  nama      String
+  password  String
+  createdAt DateTime @default(now())
+
+  @@map("users")
+}
