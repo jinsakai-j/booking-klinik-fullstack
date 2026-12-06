@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Header from './components/Header'
 import RingkasanJanji from './components/RingkasanJanji'
 import FormJanjiTemu from './components/FormJanjiTemu'
@@ -12,6 +12,7 @@ import {
   hapusJanjiTemu,
 } from './services/janjiTemu'
 import { ambilUser, keluar } from './services/auth'
+import { filterJanjiTemu, hitungRingkasanJanji } from './utils/janjiTemu'
 import { daftarDokter } from './data/dokter'
 import './App.css'
 
@@ -22,6 +23,8 @@ function App() {
   const [errorMuat, setErrorMuat] = useState('')
   const [pesanForm, setPesanForm] = useState('')
   const [janjiDiedit, setJanjiDiedit] = useState(null)
+  const [kataKunci, setKataKunci] = useState('')
+  const [kataKunciTunda, setKataKunciTunda] = useState('')
 
   async function ambilJanji() {
     setLoading(true)
@@ -48,6 +51,23 @@ function App() {
       ambilJanji()
     }
   }, [user])
+
+  // Tunda update kata kunci pencarian biar filter nggak jalan tiap ketikan
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setKataKunciTunda(kataKunci)
+    }, 400)
+
+    return () => clearTimeout(timer)
+  }, [kataKunci])
+
+  // Hitung ulang cuma kalau daftar atau kata kunci tunda berubah
+  const daftarTampil = useMemo(
+    () => filterJanjiTemu(daftarJanji, kataKunciTunda),
+    [daftarJanji, kataKunciTunda],
+  )
+
+  const ringkasan = useMemo(() => hitungRingkasanJanji(daftarJanji), [daftarJanji])
 
   function handleKeluar() {
     keluar()
@@ -132,7 +152,7 @@ function App() {
         </button>
       </div>
 
-      <RingkasanJanji daftar={daftarJanji} />
+      <RingkasanJanji ringkasan={ringkasan} />
 
       {pesanForm && (
         <div className="tips-error">
@@ -161,9 +181,11 @@ function App() {
 
       {!loading && !errorMuat && (
         <DaftarJanji
-          daftar={daftarJanji}
+          daftar={daftarTampil}
           onUbah={mulaiUbah}
           onHapus={hapusJanji}
+          kataKunci={kataKunci}
+          onCari={setKataKunci}
         />
       )}
 

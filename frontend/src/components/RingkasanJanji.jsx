@@ -1,7 +1,5 @@
-function RingkasanJanji({ daftar }) {
-  const total = daftar.length
-  const konfirmasi = daftar.filter((janji) => janji.status === 'Konfirmasi').length
-  const menunggu = daftar.filter((janji) => janji.status === 'Menunggu').length
+function RingkasanJanji({ ringkasan }) {
+  const { total, konfirmasi, menunggu } = ringkasan
 
   return (
     <section className="ringkasan">

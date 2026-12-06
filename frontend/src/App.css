@@ -140,10 +140,33 @@ section {
   font-style: italic;
 }
 
-.daftar-janji h2 {
+.daftar-janji-atas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   margin: 24px 0 12px;
+}
+
+.daftar-janji h2 {
+  margin: 0;
   font-size: 20px;
   color: #2f7c47;
+}
+
+.input-cari {
+  width: min(320px, 100%);
+  font-family: inherit;
+  font-size: 14px;
+  padding: 9px 12px;
+  border: 1px solid #c6d3c9;
+  border-radius: 6px;
+  background-color: #ffffff;
+}
+
+.input-cari:focus {
+  outline: none;
+  border-color: #2f7c47;
 }
 
 .data-kosong {
