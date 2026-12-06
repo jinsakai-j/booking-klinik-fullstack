@@ -321,4 +321,77 @@ tambahkan `JWT_SECRET` di `backend/.env` (contoh ada di `.env.example`).
 
 ![Header helmet](docs/screenshots/tugas11/06-header-keamanan-helmet.png)
 
+## Tugas 12 - Testing + Optimisasi Performa
+
+Fokus tugas ini: nambah unit test untuk fungsi logika penting di frontend, lalu
+optimasi performa kecil yang memang kepakai di halaman utama.
+
+### Fungsi yang dites (3 fungsi murni)
+
+Fungsi-fungsinya ada di `frontend/src/utils/janjiTemu.js`.
+
+1. `hitungRingkasanJanji(daftar)`
+   - Harus: balikin `{ total, konfirmasi, menunggu }` sesuai isi daftar.
+   - Tidak boleh: error kalau daftar kosong; status di luar Konfirmasi/Menunggu
+     tetap dihitung ke `total`, tapi tidak masuk kategori konfirmasi/menunggu.
+2. `validasiFormJanji(form)`
+   - Harus: cek nama min 3 karakter, no HP pola `08` (10-13 digit), dokter/tanggal/jam
+     wajib, keluhan min 5 karakter; balikin `{ valid, errors }`.
+   - Tidak boleh: melempar error untuk input biasa; data yang kosong/format salah
+     tidak boleh lolos.
+3. `filterJanjiTemu(daftar, kataKunci)`
+   - Harus: cari case-insensitive di nama pasien, dokter, dan keluhan.
+   - Tidak boleh: mengubah array asli; kalau kata kunci kosong, daftar asli dikembalikan.
+
+### Unit test (Vitest)
+
+Pakai Vitest (`npm run test:run` di folder `frontend`). Ada 9 test case total
+(3 per fungsi), pola Arrange-Act-Assert, masing-masing punya happy path dan edge
+case/input tidak valid.
+
+![Hasil test Vitest](docs/screenshots/tugas12/01-hasil-test-vitest.png)
+
+### Audit performa sebelum optimasi
+
+Audit Lighthouse (mode performance) dijalankan ke halaman utama build produksi.
+
+Skor: **100**. Metrik: FCP 1.2 s, LCP 1.2 s, TBT 0 ms, CLS 0, Speed Index 1.2 s.
+Rekomendasi teratas yang muncul:
+- Reduce unused JavaScript (perkiraan hemat 43 KiB)
+- Eliminate render-blocking resources (perkiraan hemat 150 ms)
+- Avoid long main-thread tasks
+
+![Lighthouse sebelum optimasi](docs/screenshots/tugas12/02-lighthouse-sebelum-optimasi.png)
+
+### Optimisasi yang diterapkan
+
+1. **Debounce pencarian** (`setTimeout` 400 ms di `App.jsx`) pada input cari
+   janji temu, supaya `filterJanjiTemu` tidak dijalankan di setiap ketikan.
+2. **`useMemo`** untuk hasil filter (`daftarTampil`) dan ringkasan
+   (`ringkasan`), supaya perhitungan ulang cuma jalan saat dependensi berubah
+   (daftar/kata kunci), bukan saat render lain seperti ngetik form.
+
+Fungsi util juga dipakai langsung di UI: `filterJanjiTemu` untuk pencarian daftar
+dan `hitungRingkasanJanji` untuk ringkasan.
+
+### Audit performa sesudah optimasi
+
+Skor: **100**. Metrik: FCP 1.2 s, LCP 1.2 s, TBT 0 ms, CLS 0, Speed Index 1.2 s.
+
+Skor Lighthouse tetap 100 karena aplikasi ini kecil dan di-test lokal, jadi
+selisihnya tidak kelihatan besar di angka Lighthouse. Dampak optimisasinya lebih
+ke perilaku runtime: debounce mengurangi jumlah pemanggilan filter saat user
+mengetik cepat, dan `useMemo` mencegah hitung ulang ringkasan/filter saat state
+lain berubah.
+
+![Lighthouse sesudah optimasi](docs/screenshots/tugas12/03-lighthouse-sesudah-optimasi.png)
+
+### Tampilan desktop
+
+![Tampilan desktop](docs/screenshots/tugas12/04-tampilan-desktop.png)
+
+### Tampilan mobile
+
+![Tampilan mobile](docs/screenshots/tugas12/05-tampilan-mobile.png)
+
 Rajaa Azharul Hanafi - 103022400116
