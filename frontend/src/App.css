@@ -437,3 +437,82 @@ section {
   font-size: 13px;
   color: #5b6b60;
 }
+
+/* Draft AI */
+.ai-draft {
+  border: 1px solid #cfe3d3;
+  background: #f6fbf7;
+  border-radius: 8px;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+
+.ai-draft-judul {
+  margin: 0;
+  font-weight: 600;
+  color: #2f7c47;
+}
+
+.ai-draft-ket {
+  margin: 4px 0 10px;
+  font-size: 13px;
+  color: #5b6b60;
+}
+
+.ai-draft label {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 6px;
+  color: #3d4a42;
+}
+
+.ai-draft textarea {
+  width: 100%;
+  font-family: inherit;
+  font-size: 14px;
+  padding: 10px 12px;
+  border: 1px solid #c6d3c9;
+  border-radius: 6px;
+  background-color: #ffffff;
+  resize: vertical;
+}
+
+.ai-draft textarea:focus {
+  outline: none;
+  border-color: #2f7c47;
+}
+
+.ai-draft-aksi {
+  margin-top: 10px;
+}
+
+.tombol-ai {
+  border: none;
+  background-color: #2f7c47;
+  color: #ffffff;
+  font-size: 14px;
+  font-family: inherit;
+  padding: 9px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.tombol-ai:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.ai-draft-error {
+  margin: 10px 0 0;
+  color: #a33a2b;
+  font-size: 13px;
+}
+
+.ai-draft-catatan {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: #355543;
+  background: #eaf5ee;
+  border-radius: 6px;
+  padding: 8px 10px;
+}

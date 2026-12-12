@@ -23,7 +23,7 @@ const DOKTER_DEFAULT = DAFTAR_DOKTER[0];
 export class AiService {
   private readonly apiUrl =
     process.env.GROQ_API_URL ?? 'https://api.groq.com/openai/v1/chat/completions';
-  private readonly model = process.env.GROQ_MODEL ?? 'llama-3.1-8b-instant';
+  private readonly model = process.env.GROQ_MODEL ?? 'openai/gpt-oss-20b';
 
   async buatSaranBooking(keluhan: string): Promise<SaranBooking> {
     const apiKey = process.env.GROQ_API_KEY;
