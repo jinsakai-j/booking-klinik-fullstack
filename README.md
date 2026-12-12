@@ -428,6 +428,6 @@ Draf AI tidak disimpan otomatis ke database. Simpan hanya terjadi saat user mene
 
 ![Pengujian endpoint AI](docs/screenshots/tugas13/02-pengujian-endpoint-ai.png)
 
-Laporan lengkap (risiko OWASP Top 10 for LLM Applications + mitigasi, dan keputusan desain): `docs/Tugas-13-Integrasi-AI-Booking-Klinik.pdf`.
+Laporan lengkap (risiko OWASP Top 10 for LLM Applications + mitigasi, dan keputusan desain): `docs/Tugas13_web_RajaaAzharulHanafi.pdf`.
 
 Rajaa Azharul Hanafi - 103022400116
