@@ -1,6 +1,7 @@
+import { API_URL } from './api'
 import { ambilToken } from './auth'
 
-const BASE_URL = 'http://localhost:3000/janji-temu'
+const BASE_URL = `${API_URL}/janji-temu`
 
 function headerRequest() {
   const token = ambilToken()

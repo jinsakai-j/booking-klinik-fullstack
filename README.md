@@ -461,4 +461,53 @@ Draf AI tidak disimpan otomatis ke database. Simpan hanya terjadi saat user mene
 
 Laporan lengkap (risiko OWASP Top 10 for LLM Applications + mitigasi, dan keputusan desain): `docs/Tugas13_web_RajaaAzharulHanafi.pdf`.
 
+## Tugas 14 - Deployment Full-Stack
+
+### Cara deploy
+
+1. Buka https://dashboard.render.com/, login, lalu **New > Blueprint**.
+2. Hubungkan repo GitHub `jinsakai-j/booking-klinik-fullstack`.
+3. Saat diminta, isi `GROQ_API_KEY` (nilainya tidak ditaruh di repo). `JWT_SECRET`
+   digenerate otomatis Render.
+4. Blueprint membuat tiga resource: Postgres `booking-klinik-db`, Web Service
+   `booking-klinik-api`, dan Static Site `booking-klinik-frontend`.
+5. Setelah deploy, cek `https://booking-klinik-api.onrender.com/` (harus 200) lalu
+   buka frontend. Kalau Render menambah suffix pada nama service, update
+   `CORS_ORIGIN` di API dan `VITE_API_URL` di frontend sesuai URL aslinya.
+
+URL produksi (diisi setelah deploy):
+
+- Frontend: `https://booking-klinik-frontend.onrender.com`
+- API: `https://booking-klinik-api.onrender.com`
+
+Migrasi produksi dijalankan otomatis lewat `startCommand`:
+`npx prisma migrate deploy && npm run start:prod`. Bedanya dengan lokal:
+`migrate dev` membuat file migrasi baru dan bisa mengubah schema, sedangkan
+`migrate deploy` hanya menerapkan file migrasi yang sudah ada — aman untuk
+database produksi dan tidak mengubah riwayat migrasi.
+
+### Audit hard-coded URL
+
+| Sebelum | Sesudah |
+| ------- | ------- |
+| `backend/src/main.ts`: CORS tetap `http://localhost:5173` | `CORS_ORIGIN` dari env, boleh beberapa origin dipisah koma; fallback localhost |
+| `frontend/src/services/auth.js`: `http://localhost:3000/auth` | pakai `API_URL` dari `VITE_API_URL` |
+| `frontend/src/services/janjiTemu.js`: `http://localhost:3000/janji-temu` | pakai `API_URL` dari `VITE_API_URL` |
+| `frontend/src/services/ai.js`: `http://localhost:3000/ai` | pakai `API_URL` dari `VITE_API_URL` |
+| `backend/.env.example`: belum ada `PORT`, `CORS_ORIGIN`, `GROQ_API_URL` | ketiganya ditambahkan |
+| belum ada `frontend/.env.example` | dibuat dengan `VITE_API_URL` |
+| belum ada `render.yaml` | dibuat: Postgres + API + Static Site |
+
+Audit diulang setelah patch: tidak lagi ada `localhost`/`127.0.0.1` di source
+`backend/src` maupun `frontend/src`, kecuali nilai fallback di `main.ts` dan
+`api.js` yang memang disengaja untuk pengembangan lokal. API key tetap hanya
+di server (`GROQ_API_KEY`), tidak pernah masuk bundle frontend.
+
+### Catatan hosting
+
+Web Service dan Postgres memakai plan free. Web Service free akan mati sendiri
+setelah sekitar 15 menit tanpa request, jadi request pertama setelah itu bisa
+lebih lambat. Postgres free berlaku 30 hari, jadi untuk pemakaian lama perlu
+upgrade atau backup sebelum masa berlakunya habis.
+
 Rajaa Azharul Hanafi - 103022400116

@@ -17,10 +17,17 @@ async function bootstrap() {
     }),
   );
 
+  // Bisa isi beberapa origin, dipisah koma. Kosong -> pakai alamat lokal.
+  const asalDiizinkan = (process.env.CORS_ORIGIN ?? 'http://localhost:5173')
+    .split(',')
+    .map((asal) => asal.trim())
+    .filter(Boolean);
+
   app.enableCors({
-    origin: 'http://localhost:5173',
+    origin: asalDiizinkan,
   });
 
+  // Render menyediakan PORT lewat env; lokal tetap pakai 3000.
   await app.listen(process.env.PORT ?? 3000);
 }
 await bootstrap();

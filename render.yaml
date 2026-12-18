@@ -1,0 +1,48 @@
+# Deploy lengkap: Postgres + API NestJS + frontend statis.
+# Cara pakai: Dashboard Render > New > Blueprint > pilih repo ini.
+# GROQ_API_KEY akan ditanya saat Blueprint pertama kali dibuat.
+
+databases:
+  - name: booking-klinik-db
+    plan: free
+    databaseName: booking_klinik
+
+services:
+  - type: web
+    name: booking-klinik-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install && npx prisma generate && npm run build
+    startCommand: npx prisma migrate deploy && npm run start:prod
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: DATABASE_URL
+        fromDatabase:
+          name: booking-klinik-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      # Diisi manual di dashboard saat setup Blueprint, jangan ditulis di sini.
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-20b
+      - key: GROQ_API_URL
+        value: https://api.groq.com/openai/v1/chat/completions
+      # Sesuaikan kalau nama Static Site diganti Render (misal ada suffix).
+      - key: CORS_ORIGIN
+        value: https://booking-klinik-frontend.onrender.com
+
+  - type: web
+    name: booking-klinik-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: VITE_API_URL
+        value: https://booking-klinik-api.onrender.com

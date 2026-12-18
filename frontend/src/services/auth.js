@@ -1,4 +1,6 @@
-const BASE_URL = 'http://localhost:3000/auth'
+import { API_URL } from './api'
+
+const BASE_URL = `${API_URL}/auth`
 const KUNCI_TOKEN = 'booking_klinik_token'
 const KUNCI_USER = 'booking_klinik_user'
 
