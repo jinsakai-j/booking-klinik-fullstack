@@ -1,13 +1,16 @@
 import 'dotenv/config';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import * as helmetModule from 'helmet';
+import { createRequire } from 'node:module';
 import { AppModule } from './app.module.js';
+
+const require = createRequire(import.meta.url);
+const helmet = require('helmet') as typeof import('helmet').default;
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  app.use(helmetModule.default());
+  app.use(helmet());
 
   app.useGlobalPipes(
     new ValidationPipe({
