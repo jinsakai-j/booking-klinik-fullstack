@@ -1,22 +1,54 @@
-function KartuJanjiTemu({ janji, onUbah, onHapus }) {
+function KartuJanjiTemu({ janji, onUbah, onHapus, onKonfirmasi, adalahStaf }) {
   const kelasStatus =
     janji.status === 'Konfirmasi' ? 'status-konfirmasi' : 'status-menunggu'
 
-  const tanggal = new Date(janji.tanggal).toISOString().slice(0, 10)
+  const tanggal = new Date(janji.tanggal).toLocaleDateString('id-ID', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  })
 
   return (
-    <div className="kartu-janji">
+    <article className="kartu-janji">
       <div className="kartu-atas">
-        <h3>{janji.namaPasien}</h3>
+        <div className="kartu-identitas">
+          <span className="kartu-avatar" aria-hidden="true">
+            {janji.namaPasien.charAt(0).toUpperCase()}
+          </span>
+          <div>
+            <h3>{janji.namaPasien}</h3>
+            <p className="kartu-hp">{janji.noHp}</p>
+          </div>
+        </div>
         <span className={`status ${kelasStatus}`}>{janji.status}</span>
       </div>
-      <p className="kartu-dokter">{janji.dokter}</p>
-      <p className="kartu-jadwal">
-        {tanggal} - {janji.jam}
-      </p>
+
+      <div className="kartu-detail">
+        <div className="kartu-detail-item">
+          <span className="detail-label">Dokter</span>
+          <span className="detail-nilai">{janji.dokter}</span>
+        </div>
+        <div className="kartu-detail-item">
+          <span className="detail-label">Jadwal</span>
+          <span className="detail-nilai">
+            {tanggal} <span className="detail-pemisah">·</span> {janji.jam} WIB
+          </span>
+        </div>
+      </div>
+
       <p className="kartu-keluhan">{janji.keluhan}</p>
-      <p className="kartu-hp">No. HP: {janji.noHp}</p>
+
       <div className="kartu-aksi">
+        {adalahStaf && janji.status === 'Menunggu' && (
+          <button
+            type="button"
+            className="tombol-konfirmasi"
+            onClick={() => onKonfirmasi(janji)}
+          >
+            Konfirmasi
+          </button>
+        )}
         <button type="button" className="tombol-ubah" onClick={() => onUbah(janji)}>
           Ubah
         </button>
@@ -24,7 +56,7 @@ function KartuJanjiTemu({ janji, onUbah, onHapus }) {
           Hapus
         </button>
       </div>
-    </div>
+    </article>
   )
 }
 

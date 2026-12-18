@@ -1,59 +1,38 @@
-import { useEffect, useState } from 'react'
+const daftarTips = [
+  {
+    judul: 'Cukupi cairan',
+    isi: 'Minum air putih secukupnya sepanjang hari, terutama saat cuaca panas atau saat demam.',
+  },
+  {
+    judul: 'Catat gejala',
+    isi: 'Tulis kapan keluhan mulai, seberapa sering, dan apa yang membuatnya bertambah atau berkurang.',
+  },
+  {
+    judul: 'Datang tepat waktu',
+    isi: 'Hadir 10 menit sebelum jadwal agar pendaftaran dan pemeriksaan bisa berjalan lancar.',
+  },
+]
 
 function TipsKesehatan() {
-  const [daftarTips, setDaftarTips] = useState([])
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
-
-  async function ambilTips() {
-    setLoading(true)
-    setError('')
-    setDaftarTips([])
-
-    try {
-      const res = await fetch('https://dummyjson.com/quotes?limit=5')
-      if (!res.ok) {
-        throw new Error('Gagal mengambil data tips kesehatan')
-      }
-      const data = await res.json()
-      setDaftarTips(data.quotes || [])
-    } catch (err) {
-      setError(err.message || 'Terjadi kesalahan saat mengambil data')
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    ambilTips()
-  }, [])
-
   return (
     <section className="tips-kesehatan">
-      <h2>Tips Kesehatan</h2>
-      <p className="tips-subjudul">Kutipan motivasi dan tips kesehatan hari ini</p>
-
-      {loading && <p className="tips-status">Memuat tips kesehatan...</p>}
-
-      {error && (
-        <div className="tips-error">
-          <p>{error}</p>
-          <button type="button" className="tombol-coba-lagi" onClick={ambilTips}>
-            Coba Lagi
-          </button>
+      <div className="tips-kepala">
+        <span className="tips-badge">Tips</span>
+        <div>
+          <h2>Sebelum ke klinik</h2>
+          <p className="tips-subjudul">Persiapan kecil yang bisa membantu pemeriksaan.</p>
         </div>
-      )}
+      </div>
 
-      {!loading && !error && daftarTips.length > 0 && (
-        <div className="tips-list">
-          {daftarTips.map((tips) => (
-            <article key={tips.id} className="tips-card">
-              <p className="tips-quote">"{tips.quote}"</p>
-              <p className="tips-author">- {tips.author}</p>
-            </article>
-          ))}
-        </div>
-      )}
+      <div className="tips-list">
+        {daftarTips.map((tips, indeks) => (
+          <article key={tips.judul} className="tips-card">
+            <span className="tips-nomor">{String(indeks + 1).padStart(2, '0')}</span>
+            <h3>{tips.judul}</h3>
+            <p>{tips.isi}</p>
+          </article>
+        ))}
+      </div>
     </section>
   )
 }

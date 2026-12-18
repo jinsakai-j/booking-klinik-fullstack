@@ -7,6 +7,7 @@ import TipsKesehatan from './components/TipsKesehatan'
 import HalamanAuth from './components/HalamanAuth'
 import {
   ambilSemuaJanjiTemu,
+  konfirmasiJanjiTemu,
   tambahJanjiTemu,
   ubahJanjiTemu,
   hapusJanjiTemu,
@@ -25,6 +26,8 @@ function App() {
   const [janjiDiedit, setJanjiDiedit] = useState(null)
   const [kataKunci, setKataKunci] = useState('')
   const [kataKunciTunda, setKataKunciTunda] = useState('')
+
+  const adalahStaf = user?.role === 'staf'
 
   async function ambilJanji() {
     setLoading(true)
@@ -61,7 +64,6 @@ function App() {
     return () => clearTimeout(timer)
   }, [kataKunci])
 
-  // Hitung ulang cuma kalau daftar atau kata kunci tunda berubah
   const daftarTampil = useMemo(
     () => filterJanjiTemu(daftarJanji, kataKunciTunda),
     [daftarJanji, kataKunciTunda],
@@ -73,6 +75,7 @@ function App() {
     keluar()
     setUser(null)
     setDaftarJanji([])
+    setJanjiDiedit(null)
   }
 
   async function tambahJanji(janjiBaru) {
@@ -115,6 +118,18 @@ function App() {
     }
   }
 
+  async function konfirmasi(janji) {
+    try {
+      const janjiTerubah = await konfirmasiJanjiTemu(janji.id)
+      setDaftarJanji(
+        daftarJanji.map((item) => (item.id === janji.id ? janjiTerubah : item)),
+      )
+      setPesanForm('')
+    } catch (err) {
+      setPesanForm(err.message || 'Gagal mengonfirmasi janji temu')
+    }
+  }
+
   async function hapusJanji(janji) {
     const setuju = window.confirm(`Hapus janji temu ${janji.namaPasien}?`)
     if (!setuju) {
@@ -141,12 +156,26 @@ function App() {
   return (
     <div className="app">
       <Header
-        judul="Booking Klinik Sejahtera"
-        subjudul="Buat dan pantau janji temu pasien"
+        judul={adalahStaf ? 'Panel Klinik' : 'Booking Klinik Sejahtera'}
+        subjudul={
+          adalahStaf
+            ? 'Kelola dan konfirmasi janji temu seluruh pasien'
+            : 'Buat dan pantau janji temu kamu'
+        }
+        peran={user.role}
+        nama={user.nama}
       />
 
       <div className="sesi-pengguna">
-        <span>Masuk sebagai {user.email}</span>
+        <div className="sesi-info">
+          <span className="sesi-avatar" aria-hidden="true">
+            {user.nama.charAt(0).toUpperCase()}
+          </span>
+          <div>
+            <strong>{user.nama}</strong>
+            <span>{user.email}</span>
+          </div>
+        </div>
         <button type="button" className="tombol-keluar" onClick={handleKeluar}>
           Keluar
         </button>
@@ -155,7 +184,7 @@ function App() {
       <RingkasanJanji ringkasan={ringkasan} />
 
       {pesanForm && (
-        <div className="tips-error">
+        <div className="tips-error" role="alert">
           <p>{pesanForm}</p>
         </div>
       )}
@@ -166,12 +195,14 @@ function App() {
         janjiDiedit={janjiDiedit}
         onUbah={ubahJanji}
         onBatalUbah={() => setJanjiDiedit(null)}
+        namaPasienAwal={adalahStaf ? '' : user.nama}
+        adalahStaf={adalahStaf}
       />
 
       {loading && <p className="data-kosong">Memuat data janji temu...</p>}
 
       {errorMuat && (
-        <div className="tips-error">
+        <div className="tips-error" role="alert">
           <p>{errorMuat}</p>
           <button type="button" className="tombol-coba-lagi" onClick={ambilJanji}>
             Coba Lagi
@@ -184,12 +215,20 @@ function App() {
           daftar={daftarTampil}
           onUbah={mulaiUbah}
           onHapus={hapusJanji}
+          onKonfirmasi={konfirmasi}
           kataKunci={kataKunci}
           onCari={setKataKunci}
+          judul={adalahStaf ? 'Semua Janji Temu' : 'Janji Temu Saya'}
+          adalahStaf={adalahStaf}
         />
       )}
 
       <TipsKesehatan />
+
+      <footer className="app-footer">
+        <span>Booking Klinik Sejahtera</span>
+        <span>Rajaa Azharul Hanafi · 103022400116</span>
+      </footer>
     </div>
   )
 }

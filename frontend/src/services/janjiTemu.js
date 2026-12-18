@@ -54,6 +54,16 @@ export async function ubahJanjiTemu(id, perubahan) {
   return bacaRespons(response)
 }
 
+export async function konfirmasiJanjiTemu(id) {
+  const response = await fetch(`${BASE_URL}/${id}/status`, {
+    method: 'PATCH',
+    headers: headerRequest(),
+    body: JSON.stringify({ status: 'Konfirmasi' }),
+  })
+
+  return bacaRespons(response)
+}
+
 export async function hapusJanjiTemu(id) {
   const response = await fetch(`${BASE_URL}/${id}`, {
     method: 'DELETE',

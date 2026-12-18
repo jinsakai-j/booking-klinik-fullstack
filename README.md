@@ -1,8 +1,8 @@
 # Booking Klinik Sejahtera
 
 Aplikasi untuk mengelola janji temu pasien di klinik. Pasien bisa membuat
-janji temu baru, mengubah jadwal yang sudah dibuat, dan melihat daftar
-janji temu yang terdaftar.
+janji temu sendiri, mengubah jadwalnya, dan memantau statusnya. Staf klinik
+bisa melihat dan mengelola seluruh janji yang masuk.
 
 Project ini adalah lanjutan dari tugas web sebelumnya, sekarang aplikasinya
 dibagi jadi dua bagian:
@@ -20,6 +20,10 @@ HP) dan data appointment (dokter, tanggal, jam, keluhan, status).
 - Mengubah janji temu, form otomatis terisi data lama
 - Menghapus janji temu dengan konfirmasi
 - Ringkasan jumlah janji temu, konfirmasi, dan menunggu
+- Dua peran: **pasien** hanya melihat/mengubah janji miliknya, **staf** melihat
+  semua janji dan bisa mengonfirmasi statusnya
+- Asisten draf AI dari keluhan bebas (tugas 13), hasilnya tetap diperiksa user
+  sebelum disimpan
 - Validasi input di backend dan pesan error kalau data tidak ditemukan
   atau jadwal dokter bentrok
 
@@ -74,16 +78,43 @@ Backend jalan di http://localhost:3000 dan frontend di
 http://localhost:5173. Data janji temu disimpan permanen di PostgreSQL,
 jadi tetap ada walaupun backend di-restart.
 
+`npm run seed` membuat tiga akun demo (password `rahasia123`):
+
+| Email | Peran | Dipakai untuk |
+| ----- | ----- | ------------- |
+| `rani@klinik.test` | pasien | Melihat dan mengelola janji milik sendiri |
+| `dimas@klinik.test` | pasien | Akun pasien kedua |
+| `staf@klinik.test` | staf | Melihat semua janji dan mengonfirmasi status |
+
 ## Endpoint API
+
+Semua endpoint janji temu dan AI butuh header `Authorization: Bearer <token>`
+dari `POST /auth/login`.
 
 | Method | Endpoint         | Keterangan                                              |
 | ------ | ---------------- | ------------------------------------------------------- |
-| GET    | `/janji-temu`    | Ambil semua janji temu                                  |
-| GET    | `/janji-temu/:id`| Ambil satu janji temu, 404 kalau tidak ada              |
-| GET    | `/janji-temu/statistik` | Statistik jumlah janji temu per status           |
-| POST   | `/janji-temu`    | Tambah janji temu, 400 kalau tidak valid, 409 kalau bentrok |
-| PATCH  | `/janji-temu/:id`| Ubah janji temu, 404 kalau tidak ada                     |
-| DELETE | `/janji-temu/:id`| Hapus janji temu, 404 kalau tidak ada                    |
+| POST   | `/auth/register` | Daftar akun baru (selalu berperan sebagai pasien)       |
+| POST   | `/auth/login`    | Login, mengembalikan JWT berisi `role`                  |
+| GET    | `/janji-temu`    | Pasien: janji sendiri. Staf: semua janji                |
+| GET    | `/janji-temu/:id`| Ambil satu janji, 404 kalau bukan miliknya/tidak ada    |
+| GET    | `/janji-temu/statistik` | Statistik janji sesuai cakupan peran              |
+| POST   | `/janji-temu`    | Tambah janji, 400 kalau tidak valid, 409 kalau bentrok  |
+| PATCH  | `/janji-temu/:id`| Ubah janji sendiri/semua janji (staf)                   |
+| PATCH  | `/janji-temu/:id/status` | **Staf only**, ubah status `Menunggu`/`Konfirmasi` |
+| DELETE | `/janji-temu/:id`| Hapus janji, 404 kalau bukan miliknya/tidak ada         |
+| POST   | `/ai/saran-booking` | Draf booking dari keluhan (tugas 13)                |
+
+Pasien tidak bisa mengubah `status` lewat `PATCH /janji-temu/:id` (field
+diabaikan) dan tidak bisa mengakses janji pasien lain — backend membalas
+404, bukan 403, supaya keberadaan data orang lain tidak terbocorkan.
+
+### Peran dan kepemilikan data
+
+Kolom `users.role` (`pasien`/`staf`) dan `janji_temu.userId` ditambahkan lewat
+migrasi `20261218232000_role_dan_pemilik_janji`. Kolom `userId` sengaja
+nullable supaya data lama tetap terbaca. Saat pasien menambah janji, backend
+mengisi `userId` dari payload JWT; staf tidak mengisinya karena janji dibuat
+atas nama pasien.
 
 Validasi yang dipakai di DTO:
 

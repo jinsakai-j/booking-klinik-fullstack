@@ -9,4 +9,5 @@ export class JanjiTemu {
   jam: string;
   keluhan: string;
   status: StatusJanji;
+  userId?: number | null;
 }

@@ -22,7 +22,20 @@ export function ambilToken() {
 
 export function ambilUser() {
   const data = localStorage.getItem(KUNCI_USER)
-  return data ? JSON.parse(data) : null
+
+  if (!data) {
+    return null
+  }
+
+  try {
+    const user = JSON.parse(data)
+
+    // Sesi lama belum punya role; anggap sebagai pasien biar nggak crash.
+    return user ? { ...user, role: user.role || 'pasien' } : null
+  } catch {
+    keluar()
+    return null
+  }
 }
 
 export function keluar() {

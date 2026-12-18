@@ -32,11 +32,14 @@ export class AuthService {
         email: registerDto.email,
         nama: registerDto.nama,
         password: passwordHash,
+        // Role tidak boleh diambil dari body register, biar user nggak bisa daftar jadi staf.
+        role: 'pasien',
       },
       select: {
         id: true,
         email: true,
         nama: true,
+        role: true,
         createdAt: true,
       },
     });
@@ -57,6 +60,7 @@ export class AuthService {
       sub: user.id,
       email: user.email,
       nama: user.nama,
+      role: user.role,
     });
 
     return {
@@ -65,6 +69,7 @@ export class AuthService {
         id: user.id,
         email: user.email,
         nama: user.nama,
+        role: user.role,
       },
     };
   }

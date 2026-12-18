@@ -17,6 +17,11 @@ model JanjiTemu {
   keluhan    String
   status     String   @default("Menunggu")
 
+  // Nullable supaya data lama (sebelum ada role) tetap terbaca.
+  userId Int?
+  user   User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
   @@map("janji_temu")
 }
 
@@ -25,7 +30,10 @@ model User {
   email     String   @unique
   nama      String
   password  String
+  role      String   @default("pasien")
   createdAt DateTime @default(now())
+
+  janjiTemu JanjiTemu[]
 
   @@map("users")
 }
