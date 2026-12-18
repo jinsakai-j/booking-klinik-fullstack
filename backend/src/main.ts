@@ -33,4 +33,6 @@ async function bootstrap() {
   // Render menyediakan PORT lewat env; lokal tetap pakai 3000.
   await app.listen(process.env.PORT ?? 3000);
 }
-await bootstrap();
+void bootstrap().catch((error: unknown) => {
+  console.error('NestJS bootstrap failed:', error);
+});
