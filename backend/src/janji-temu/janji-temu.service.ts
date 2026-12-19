@@ -65,7 +65,10 @@ export class JanjiTemuService {
         tanggal: mulai,
         jam: createJanjiTemuDto.jam,
         keluhan: createJanjiTemuDto.keluhan,
-        status: createJanjiTemuDto.status ?? 'Menunggu',
+        // Pasien tidak boleh membuat janji yang sudah dikonfirmasi.
+        status: adalahStaf(akun)
+          ? (createJanjiTemuDto.status ?? 'Menunggu')
+          : 'Menunggu',
         // Janji yang dibuat pasien otomatis melekat ke akunnya.
         // Kalau staf yang buat atas nama pasien, userId kosong.
         userId: adalahStaf(akun) ? null : akun.sub,
